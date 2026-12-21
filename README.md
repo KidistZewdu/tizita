@@ -1,10 +1,10 @@
 # Tizita · ትዝታ
 
+[**Play the transformation**](https://kidistzewdu.github.io/tizita/#years) · [Visit 2016](https://kidistzewdu.github.io/tizita/#2016) · [Fly over 2050](https://kidistzewdu.github.io/tizita/#2050) · [Run from source](#run-from-source)
+
+[![An imagined 2050 skyline over Lake Tana, with a marina and bridge at sunset](docs/tizita-2050.jpg)](https://kidistzewdu.github.io/tizita/#2050)
+
 I built Tizita to explore how Bahir Dar might grow around Lake Tana. My 3D waterfront begins in 2016. By 2050, a tram crosses the harbor, lights shimmer on the water and a new skyline rises behind the market.
-
-**[Play the transformation](https://kidistzewdu.github.io/tizita/#years)** · [Visit 2016](https://kidistzewdu.github.io/tizita/#2016) · [Fly over 2050](https://kidistzewdu.github.io/tizita/#2050)
-
-[![My vision of Bahir Dar in 2050, with the marina, bridge and monasteries at sunset](docs/tizita-2050.jpg)](https://kidistzewdu.github.io/tizita/#2050)
 
 I imagined the dates and designs for this city. The [research and calculations](#background-research) behind the separate housing experiment use published observations and explicit assumptions.
 
