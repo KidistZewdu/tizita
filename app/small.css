@@ -1,0 +1,93 @@
+@media(min-width:760px){
+  .focused .mist{background:linear-gradient(90deg,rgba(var(--wash),1) 10%,rgba(var(--wash),.95) 24%,rgba(var(--wash),.8) 31%,transparent 49%)}
+  .simulation .mist{background:linear-gradient(90deg,rgba(var(--wash),1) 18%,rgba(var(--wash),.96) 29%,rgba(var(--wash),.87) 36%,transparent 48%)}
+}
+@media(max-width:1050px){
+  .utilities{gap:12px}
+  .utilities .sound span{display:none}
+  .brand{font-size:28px}
+  .brand img{width:33px}
+  nav{gap:25px}
+  .copy{width:35%}
+  .copy p{font-size:15px}
+  .mist{background:linear-gradient(90deg,rgba(var(--wash),1) 0%,rgba(var(--wash),.97) 17%,rgba(var(--wash),.73) 31%,rgba(var(--wash),0) 51%)}
+  .simulation .copy{width:37%}
+  .simulation .mist{background:linear-gradient(90deg,rgba(var(--wash),1) 15%,rgba(var(--wash),.92) 39%,transparent 55%)}
+  .markers span{font-size:11px}
+  .year{font-size:13px}
+}
+@media(max-width:759px){
+  :root{--outer:20px}
+  .atlas{min-height:700px;grid-template-rows:64px minmax(541px,1fr) 95px}
+  .header{gap:12px}
+  .brand{font-size:26px;gap:7px;letter-spacing:-1px}
+  .brand i,.brand span,nav .active,.rule,.hint,.period,.year.minor,.utilities .sound span{display:none}
+  .brand img{width:31px}
+  .language,.utilities .sound,nav button{font-size:0;gap:0}
+  .utilities .language{font-size:12px}
+  .language .lucide{display:none}
+  .utilities{gap:14px}
+  nav{position:static;transform:none;margin-left:auto;gap:14px}
+  nav .lucide{display:block}
+  nav button{color:var(--ink);width:22px}
+  .viewer{--sky:#ecdfbd}
+  .viewer canvas{top:20%;height:80%;mask-image:linear-gradient(to top,black 0%,black 70%,transparent 94%)}
+  .markers{top:20%;height:80%}
+  .mist{background:linear-gradient(180deg,rgba(var(--wash),1) 0%,rgba(var(--wash),.93) 19%,rgba(var(--wash),.49) 29%,transparent 41%)}
+  .skyline{top:13%;height:50%;width:160%;left:-30%}
+  .glow{left:74%;top:27%;width:46px}
+  .copy,.simulation .copy{top:22px;left:var(--outer);right:var(--outer);width:auto;transform:none}
+  .eyebrow,[data-lang=am] .eyebrow{font-size:10px;gap:4px;display:flex}
+  .eyebrow .lucide{height:14px}
+  h1,.yearTitle{display:inline-block;font-size:clamp(34px,10vw,50px);margin-top:7px}
+  .yearTitle{margin-left:12px}
+  .copy p,[data-lang=am] .copy p{font-size:13px;margin:10px 0 13px;line-height:1.45;max-width:calc(100% - 42px)}
+  .intro .action{padding:0 15px;height:36px;gap:7px;font-size:12px}
+  .lights{right:13px;top:17px;flex-direction:column;padding:3px}
+  .lights button{width:32px;height:32px}
+  .lights button svg{width:16px}
+  .markers span{font-size:10px;bottom:40px;padding:4px 7px}
+  .markers i{width:13px;height:13px;border:2px solid white;box-shadow:0 0 0 4px #ffffff77}
+  .markers span:after{height:15px}
+  .tools{bottom:16px;gap:8px}
+  .circle,.zoomer button,footer .circle,.tour .circle{width:35px;height:35px}
+  footer{gap:26px;padding-inline:13px}
+  .year{font-size:12px}
+  .ticks i:nth-child(even){opacity:0}
+  .back{font-size:12px;margin-bottom:9px}
+  .focused h2{font-size:31px;margin-top:6px}
+  .focused .viewer canvas{top:28%;height:72%}
+  .focused .mist{background:linear-gradient(180deg,rgba(var(--wash),1) 0%,rgba(var(--wash),.95) 20%,rgba(var(--wash),.72) 31%,transparent 50%)}
+  .tour .action{height:35px;font-size:12px}
+  .loading{left:50%}
+  .simulation .lights{display:none}
+  .simulation .viewer canvas{top:39%;height:61%}
+  .simulation .mist{background:linear-gradient(180deg,rgba(var(--wash),1) 0%,rgba(var(--wash),.95) 33%,rgba(var(--wash),.69) 47%,transparent 61%)}
+  .simulation .copy{top:12px}
+  .simulation .back{margin-bottom:5px}
+  .simulation h2{font-size:25px}
+  .patterns{margin:8px 0}
+  .patterns button{padding:5px}
+  .demand input{margin:5px 0}
+  .results{margin:5px 0}
+  .simulation .experiment p{font-size:12px;margin:6px 0}
+  .more{font-size:12px}
+  article{padding:26px 18px}
+  article dd{font-size:16px}
+  article h2{font-size:30px}
+  .exit{top:15px;right:15px}
+  .compare{gap:10px}
+  .compare label{font-size:12px;gap:4px}
+  .compare select{padding:6px}
+}
+@media(max-height:730px) and (min-width:760px){
+  .atlas{grid-template-rows:68px minmax(465px,1fr) 94px;min-height:627px}
+  .yearTitle,h1{font-size:min(6.25vw,81px)}
+  .period{bottom:16px}
+  .intro p{margin:16px 0 21px}
+  .simulation .copy{top:48%}
+  .simulation .period{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}

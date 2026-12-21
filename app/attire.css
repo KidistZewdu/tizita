@@ -1,0 +1,68 @@
+/* Both close-up scenes share glass controls and a full-bleed canvas. */
+dialog.exhibit{
+  --amber:#ffbd67;--ivory:#fff8e7;--edge:clamp(13px,2.7vmin,32px);
+  --btn:clamp(40px,6.6vmin,48px);--top:max(var(--edge),env(safe-area-inset-top));
+  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;border:0;border-radius:0;padding:0;isolation:isolate;overflow:hidden;
+  color:var(--ivory);touch-action:none;user-select:none;overscroll-behavior:none
+}
+dialog.exhibit::backdrop{background:#0a1719}
+dialog.exhibit::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 54%,#140e1338 110%),
+    linear-gradient(transparent 79%,#0a10184f)
+}
+dialog.exhibit canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  touch-action:none;cursor:grab;outline-offset:-4px
+}
+dialog.exhibit canvas:active{cursor:grabbing}
+.exhibit .ex-glass{
+  position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;
+  color:var(--ivory);background:linear-gradient(155deg,#17262bbd,#0d151de0);
+  border:1px solid #fff8dd38;box-shadow:0 5px 22px #0d101533,inset 0 1px #fff7dc0a;
+  border-radius:999px;backdrop-filter:blur(16px) saturate(115%)
+}
+.exhibit button{
+  cursor:pointer;align-items:center;justify-content:center;padding:0;flex:none;
+  border-radius:50%;color:inherit;width:var(--btn);height:var(--btn);
+  transition:background-color .16s,color .16s,transform .16s
+}
+.exhibit button:disabled{opacity:.36;cursor:default}
+.exhibit button:enabled:active{transform:scale(.92)}
+.exhibit :is(button,input,canvas):focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.exhibit button svg.lucide{width:20px;height:20px;stroke-width:1.8}
+@media(hover:hover){
+  .exhibit button:enabled:hover{color:var(--amber);background-color:#fff8e71c}
+}
+.exhibit .ex-exit{top:var(--top);right:max(var(--edge),env(safe-area-inset-right))}
+.exhibit .ex-controls{
+  bottom:max(var(--edge),env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);padding:3px;gap:2px
+}
+.exhibit .ex-controls i{width:1px;height:20px;background:#fff8e73d;flex:none;margin:0 4px}
+.exhibit .ex-status{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--amber)
+}
+.exhibit .ex-status svg{width:34px;height:34px}
+@media(prefers-reduced-motion:no-preference){
+  .exhibit .lucide-loader-circle{animation:ex-spin 1.1s linear infinite}
+}
+@keyframes ex-spin{to{transform:rotate(1turn)}}
+@media(max-height:490px){
+  dialog.exhibit{--edge:9px;--btn:35px}
+}
+dialog.attire{
+  background:radial-gradient(ellipse at 50% 37%,#62817b 0,#254649 35%,#13272f 66%,#0c141c)
+}
+.attire .attire-swatches{
+  top:var(--top);left:max(var(--edge),env(safe-area-inset-left));
+  padding:5px;gap:6px;border-radius:19px
+}
+.attire-swatches button[role=tab]{
+  width:calc(var(--btn)*1.32);height:var(--btn);padding:3px;
+  border:2px solid transparent;border-radius:14px;opacity:.8
+}
+.attire-swatches button[aria-selected=true]{border-color:var(--amber);opacity:1}
+.attire-swatches button:hover{opacity:1}
+.attire-swatches svg{display:block;width:100%;height:100%;border-radius:9px}

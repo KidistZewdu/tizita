@@ -1,0 +1,30 @@
+dialog.impact{width:min(620px,95vw);max-height:90svh;overflow:auto;font-variant-numeric:tabular-nums}
+.impact article{padding:32px 35px 23px}
+.impact .eyebrow{padding-right:42px}
+dialog.impact h2{font:540 clamp(25px,6vw,37px)/1.18 var(--serif);margin:11px 0;letter-spacing:-.04em}
+.impact .impact-slider{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:13px 17px;border-radius:16px;background:#e7ecde;margin:17px 0 12px;color:#174e43;font-size:14px}
+.impact .impact-slider label{font-weight:600}
+.impact .impact-slider strong{font-size:17px}
+.impact input,.impact [role=status]{grid-column:1/-1}
+.impact input{accent-color:#156b5b;width:100%;margin:0;height:32px;cursor:ew-resize}
+.impact input:focus-visible{outline:2px solid #247896;outline-offset:1px}
+.impact [role=status] b{font-weight:750}
+.impact table{border-spacing:0;table-layout:fixed;width:100%;margin-bottom:12px;color:#173739}
+.impact th,.impact td{padding:9px 2px;border-bottom:1px solid var(--line);line-height:1.28}
+.impact th{font-size:15px;font-weight:670}
+.impact th:first-child{width:35%;text-align:left;color:#46625d;font-weight:510;font-size:14px}
+.impact thead th:first-child{line-height:1.55}
+.impact th svg{width:96%;height:auto;display:block;margin:0 auto 6px}
+.impact td{text-align:center;font-weight:650;font-size:17px;white-space:nowrap}
+.impact tbody tr:first-child td{color:#137052}
+.impact details{margin-top:12px}
+.impact details[open]{padding-bottom:9px}
+@media (max-width:550px){
+  .impact article{padding:24px 16px 16px}
+  .impact .impact-slider{font-size:13px;margin:12px 0 4px;padding:11px 13px}
+  .impact .impact-slider strong{font-size:15px}
+  .impact td,.impact th{font-size:clamp(12px,3.7vw,15px);letter-spacing:-.025em}
+  .impact th:first-child{font-size:12px;overflow-wrap:anywhere}
+  .impact p{font-size:13px;line-height:1.5}
+  dialog.impact h2{margin:14px 0 7px}
+}

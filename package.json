@@ -1,0 +1,39 @@
+{
+ "name": "tizita",
+ "version": "0.1.0",
+ "private": true,
+ "type": "module",
+ "description": "Tizita · An interactive time atlas of Bahir Dar",
+ "engines": {
+  "node": ">=24"
+ },
+ "scripts": {
+  "dev": "next dev --webpack -H 127.0.0.1 -p 4200",
+  "build": "next build --webpack",
+  "portable": "node tools/portable.mjs",
+  "start": "node tools/serve.mjs",
+  "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
+  "check": "tsc --noEmit",
+  "demo": "npm run build && npm start"
+ },
+ "dependencies": {
+  "@fontsource-variable/dm-sans": "^5.2.0",
+  "@fontsource-variable/fraunces": "^5.2.0",
+  "@fontsource/noto-sans-ethiopic": "^5.2.0",
+  "gsap": "^3.14.0",
+  "lucide-react": "^0.577.0",
+  "next": "16.5.3",
+  "react": "^19.2.0",
+  "react-dom": "^19.2.0",
+  "three": "0.182.0"
+ },
+ "devDependencies": {
+  "@next/swc-wasm-nodejs": "16.5.3",
+  "@types/node": "^24.0.0",
+  "@types/react": "^19.2.0",
+  "@types/react-dom": "^19.2.0",
+  "@types/three": "^0.182.0",
+  "esbuild": "^0.28.2",
+  "typescript": "~5.9.3"
+ }
+}

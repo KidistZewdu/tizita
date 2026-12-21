@@ -1,0 +1,28 @@
+.hud .door{color:var(--tint)}
+dialog.inside{
+  --btn:clamp(35px,min(11.5vw,6.4vmin + 8px),48px);
+  background:radial-gradient(ellipse at 50% 38%,#82988c70,#2c5354bf 55%,#09212cd9 90%),
+    linear-gradient(165deg,#6e948782,#102931d6 74%);
+}
+dialog.inside::backdrop{background:#10252a72;backdrop-filter:blur(32px) saturate(.82)}
+.inside canvas{filter:saturate(1.06) contrast(1.03) drop-shadow(0 16px 19px #03192366)}
+.inside.eye canvas{filter:saturate(1.06) contrast(1.02);background:linear-gradient(#66b8d6,#fff1c7 51%,#6fb6ac 60%)}
+.inside .ex-controls{padding:5px;gap:3px}
+.inside .ex-controls .viewpoint{color:#14292d;background:var(--amber);margin-inline:3px}
+.inside .ex-controls .viewpoint:hover{background:#ffda94;color:#162327}
+.inside .ex-glass [aria-pressed=true]{color:var(--amber)}
+.inside .floors{
+  top:50%;transform:translateY(-50%);left:max(var(--edge),env(safe-area-inset-left));
+  padding:6px 2px;flex-direction:column
+}
+.inside .floors button{width:36px;height:clamp(28px,5.8vh,38px)}
+.inside .floors i{display:block;width:18px;height:7px;border:1.4px solid currentColor;border-radius:2px}
+.inside .floors [aria-pressed=true] i{background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  dialog.inside[open],dialog.inside[open]::backdrop{animation:enter-room .36s ease-out both}
+  @keyframes enter-room{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:365px){
+  .inside .ex-controls{gap:0;padding:3px}
+  .inside .ex-controls .viewpoint{margin-inline:0}
+}

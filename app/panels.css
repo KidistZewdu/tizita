@@ -1,0 +1,46 @@
+h2{font-size:clamp(38px,3.8vw,62px);margin-top:14px;letter-spacing:-.044em}
+.back,.more{color:var(--ink);font-size:14px;font-weight:620}
+.back{margin-bottom:30px}
+.back:hover,.more:hover{text-decoration:underline}
+.back svg.lucide,.more svg.lucide{width:16px}
+.more{color:var(--ochre)}
+.tour{gap:9px}
+.tour .circle{height:43px;width:43px;border:1px solid #20392e26}
+.tour .action{margin-left:7px;height:44px;padding:0 18px;font-size:14px}
+.simulation .copy{top:47%;width:min(31%,415px)}
+.simulation .back{margin-bottom:12px}
+.simulation h2{font-size:clamp(30px,3vw,44px);margin-top:8px}
+.patterns{display:flex;background:#e5e5d8;border-radius:32px;padding:4px;margin:20px 0}
+.patterns button{flex:1;padding:8px;font-size:14px;color:#274646;border-radius:28px}
+.patterns button[aria-pressed=true]{color:white;background:#1d5049}
+.demand span{display:flex;justify-content:space-between;font-size:14px;font-weight:550}
+.demand input{width:100%;cursor:pointer;accent-color:#cf5728;margin:12px 0}
+.results{display:flex;justify-content:space-between;gap:5px;margin:15px 0}
+dt{color:var(--tone);font-size:12px}
+dd{font-size:clamp(15px,1.2vw,22px);font-weight:680;letter-spacing:-.03em}
+.simulation .experiment p{font-size:14px;margin:12px 0;line-height:1.5}
+dialog{background:var(--paper);border:0;color:#183838;border-radius:23px;max-height:88svh;width:min(590px,95vw);padding:0;overscroll-behavior:contain}
+dialog::backdrop{background:#0e252979;backdrop-filter:blur(4px)}
+article{padding:38px}
+.exit{position:absolute;top:22px;right:21px}
+article h2{font-size:41px;margin:10px 0 18px}
+article h3{font-size:17px;margin:21px 0 5px}
+article p{color:#3b5350;font-size:14px;line-height:1.67}
+.graph{margin:20px 0}
+.graph>div{display:grid;grid-template-columns:46px 1fr 94px;gap:10px;align-items:center;font-size:13px;margin:12px 0}
+.graph>div>div{height:11px;background:#ecebe0;border-radius:2px;overflow:hidden}
+.graph i{display:block;height:100%;background:#97aba3}
+.graph .selected i{background:#167369}
+.graph span{text-align:right;font-variant-numeric:tabular-nums}
+.compare{display:flex;gap:18px}
+.compare label{display:flex;flex:1;align-items:center;gap:9px;font-size:14px}
+.compare select{flex:1;border:1px solid #c7cdc2;padding:6px 9px;border-radius:8px;background:transparent}
+article .results{border-block:1px solid #dbdcd3;padding:16px 0}
+article dd{font-size:21px}
+article summary{cursor:pointer;font-size:14px;font-weight:650;margin-bottom:8px}
+article code{display:block;margin-top:9px;font-size:12px}
+.citations{margin:19px 0;display:flex;align-items:flex-start;flex-direction:column;gap:7px}
+.citations a{font-size:12.5px;color:#9f441b;text-align:left;justify-content:flex-start}
+.citations a:hover{text-decoration:underline}
+.citations svg.lucide{width:14px;height:14px}
+article .action{height:43px;font-size:14px}
