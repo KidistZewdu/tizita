@@ -10,6 +10,37 @@ const palette = {
   night: colors(0x3f889f,0x0d365e, 0x245274,0x3d7494,0x9ad2e0, 0x457ca3,0xc6e9ea, 0x0a1930,0x26415f,0x516c80,0x996543)
 }
 
+// Tall windows, cable lights and the lamps along the quay. Sample a few
+// vertical bands instead of drawing the city again in a reflection pass.
+const reflected={
+  day:colors(0x318ca0,0xb4e3df,0xffefba),
+  dusk:colors(0x495578,0x92cee1,0xffb965),
+  night:colors(0x0a3156,0x63e6ff,0xffbc58)
+}
+function waterfrontGlints(){
+  const random=rng(1216)
+  // x, z, height, first year, completion year, fraction of warm windows
+  const sources=[
+    [-1,-21,13,2019,2031,.64],[3,-21,16,2025,2036,.56],
+    [9,-24.5,29,2030,2048,.8],[18.5,-21.5,20,2027,2044,.2],
+    [28.85,-8.4,15,2037,2049,.37],[33.6,-.6,11,2035,2047,.62],
+    [11,10.5,2,2033,2033,.28],[16.3,13,7.24,2033,2033,.55],
+    [25.2,14.4,7.24,2033,2033,.55],[29.6,12.3,2,2033,2033,.28],
+    ...Array.from({length:7},(_,i)=>[16.33+i*1.9,16.46,2.22,2023,2023,.88]),
+    [-8.5,-25.75,11.6,2024,2038,.67],[-4.75,-22.35,12,2024,2039,.43],
+    [-6.3,4.4,3.5,2023,2034,.82],[-3.3,7.8,2.3,2023,2034,.68],
+    [1.7,6.7,4.21,2023,2033,.79],[5.4,8.7,2.6,2023,2033,.45]
+  ]
+  return sources.flatMap(([x,z,height,start,end,warm])=>{
+    const count=height>8?66:height>3?38:16
+    return Array.from({length:count},(_,i)=>({
+      x,z,height,start,end,v:(i+.5)/count,phase:random()*TAU,
+      spread:random()*2-1,w:.2+.66*random(),h:.053+.096*random(),
+      tint:random()<warm?2:1
+    }))
+  })
+}
+
 // Two travelling swells crossing a short wind ripple. Keep the displacement
 // below the boats' hulls and damp it towards the broad offshore triangles.
 function elevation(x:number,z:number,t:number){
@@ -117,11 +148,13 @@ export function lake(scene:T.Scene,boats:T.Mesh[]){
   const glitter=Array.from({length:112},(_,i)=>({
     distance:(i+random())/112, spread:random()*2-1, phase:random()*TAU
   }))
-  const {mark,finish}=brush(scene,waves.length+glitter.length+boats.length*56)
+  const windows=waterfrontGlints()
+  const {mark,finish}=brush(scene,waves.length+glitter.length+boats.length*56+windows.length)
   const blend=new T.Color()
-  let light:Light='day', time=0
+  let light:Light='day', time=0, year=1950
   paint(light)
-  function update(next:Light){
+  function update(next:Light,at=1950){
+    year=at
     if(next!==light){light=next;paint(light)}
   }
   function surface(camera:T.OrthographicCamera|T.PerspectiveCamera){
@@ -163,6 +196,28 @@ export function lake(scene:T.Scene,boats:T.Mesh[]){
       const h=height*(.0006+.0013*pulse)/slope
       blend.lerpColors(halo,glint,Math.min(1,strength*(light==='day' ? .84 : 1.6)))
       mark(e[12]+rx*spread+lx*reach,e[14]+rz*spread+lz*reach,.004,rx*w,rz*w,lx*h,lz*h,blend)
+    }
+    const shades=reflected[light]
+    if(year>=2020)for(const band of windows){
+      if(year<band.start)continue
+      const x=e[12]-band.x,z=e[14]-band.z
+      if(perspective&&x*lx+z*lz<=0)continue
+      const growth=band.start===band.end?1:Math.pow(T.MathUtils.clamp((year-band.start)/(band.end-band.start),0,1),.8)
+      if(!growth)continue
+      // A ray from the eye to the mirrored window intersects y=0 here.
+      // Slight lateral drift and varying widths break up the vertical lines.
+      const y=band.v*band.height*growth
+      const scale=perspective?eyeHeight/(eyeHeight+y):1
+      const u=perspective?x*(1-scale):lx*y*cosine/sine
+      const v=perspective?z*(1-scale):lz*y*cosine/sine
+      const pulse=.5+.5*Math.sin(band.phase+time*2.14+y*.33)
+      const reach=band.height>8?1.53:.73
+      const slip=reach*scale*(band.spread*.87+.31*Math.sin(band.phase+y+time*1.48))
+      const w=band.w*(.4+pulse)*reach*scale
+      const h=band.h*(.68+pulse)*scale
+      const strength=(.09+.89*pulse**2)*(1-.64*Math.abs(band.spread))
+      blend.lerpColors(shades[0],shades[band.tint],strength*(light==='day'?.54:1))
+      mark(band.x+u+rx*slip,band.z+v+rz*slip,.013,rx*w,rz*w,lx*h,lz*h,blend)
     }
     for(let i=0;i<boats.length;i++){
       const boat=boats[i]

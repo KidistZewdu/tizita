@@ -5,13 +5,14 @@ import { waterfront,shot,type Focus,type Light,type Pose } from './cinema'
 import { bindNavigation,hitTest,type Point } from './navigation'
 import { destination,withinDoorway,type Visit } from './places'
 import { makeBeacons,type Beacon } from './beacons'
+import { cityShot,controls,firstYear,pilot,pilotPose,tickMs,type Direction } from './skyline'
 import type { Pattern } from '../lib/model'
 
 export type { Focus,Light }
 export type Comparison='years'|'plans'|null
 export type ViewState={
   year:number;pattern:Pattern;demand:number;light:Light;focus:Focus
-  versus:Comparison;touring:boolean;suspended:boolean;running:boolean
+  versus:Comparison;touring:boolean;suspended:boolean;running:boolean;flying:boolean
 }
 
 const clamp=T.MathUtils.clamp
@@ -37,6 +38,20 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
   let state=initial,motion:gsap.core.Timeline|undefined
   let outside:{pose:Pose;inspecting:boolean;moved:boolean}|undefined
   let moved=false
+  const flight=pilot()
+  let thrust=false
+  function steer(direction:Direction,active:boolean){
+    if(!state.flying||state.suspended)return
+    if(active)flight.held.add(direction)
+    else flight.held.delete(direction)
+    thrust=true
+    invalidate()
+  }
+  function brake(){
+    flight.brake()
+    thrust=false
+    previous=0
+  }
   function request(){
     if(!frame&&w&&h&&!document.hidden&&!state.suspended)frame=requestAnimationFrame(draw)
   }
@@ -50,12 +65,14 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
   function draw(now:number){
     frame=0
     if(document.hidden||state.suspended)return
-    const moving=!state.versus&&!reduce.matches&&!inspecting
+    const moving=thrust||(!state.versus&&!reduce.matches&&!inspecting)
     if(!dirty&&(!moving||now-previous<(renderer?32:92))){if(moving)request();return}
-    if(moving&&previous)elapsed+=Math.min(.24,Math.max(0,now-previous)*.001)
+    const dt=previous?Math.min(.24,Math.max(0,now-previous)*.001):0
+    if(moving&&!reduce.matches)elapsed+=dt
+    if(thrust&&state.flying)thrust=flight.drive(view,dt)
     previous=now
     if(state.versus){
-      render(state.versus==='years'?1950:2050,'compact')
+      render(state.versus==='years'?firstYear:2050,'compact')
       if(before.width!==canvas.width)before.width=canvas.width
       if(before.height!==canvas.height)before.height=canvas.height
       before.getContext('2d')?.drawImage(canvas,0,0)
@@ -76,13 +93,15 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
   function transition(next:Partial<Pose>,duration=.64){
     stop()
     if(!duration||reduce.matches){Object.assign(view,next);invalidate();return}
-    motion=gsap.timeline({onUpdate:invalidate}).to(view,{...next,duration,ease:'sine.inOut'})
+    const gliding=state.focus==='years'&&state.running&&duration===tickMs/1000
+    motion=gsap.timeline({onUpdate:invalidate}).to(view,{...next,duration,ease:gliding?'none':'sine.inOut'})
   }
   function home(seconds=.94,arrival=false){
     outside=undefined
     inspecting=false
     moved=false
-    const next=shot(state.focus,w/h)
+    const next=state.versus==='years'||state.focus==='future'?cityShot(w/h,2050)
+      :state.focus==='years'?cityShot(w/h,state.year):shot(state.focus,w/h)
     next.yaw+=Math.round((view.yaw-next.yaw)/(Math.PI*2))*Math.PI*2
     const rolling=state.touring&&!reduce.matches&&!state.versus&&state.focus!=='years'
     if(arrival&&!reduce.matches&&state.focus==='overview'&&!state.versus){
@@ -90,7 +109,15 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
       seconds=5.8
     }
     transition(next,seconds)
-    if(rolling&&motion){
+    if(state.flying){
+      stop()
+      brake()
+      Object.assign(view,pilotPose(next))
+      moved=true
+    }else if(rolling&&motion&&state.focus==='future'){
+      motion.to(view,{duration:6.5,yaw:next.yaw-.42,angle:.072,
+        distance:next.distance*.78,y:10.1,ease:'sine.inOut'})
+    }else if(rolling&&motion){
       const direction=state.focus==='market'?-.135:.18
       motion.to(view,{duration:Math.max(1,8-seconds),yaw:next.yaw+direction,
         distance:next.distance*.91,angle:next.angle+.044,ease:'sine.inOut'})
@@ -103,17 +130,28 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
     const ratio=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3_300_000/(w*h)))
     if(renderer){renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)}
     else software!.resize(w,h,ratio,1_100_000)
-    if(start||(!inspecting&&Math.abs(old-w/h)>.04))home(0,start)
+    if(start||(!state.flying&&!inspecting&&Math.abs(old-w/h)>.04))home(0,start)
     invalidate()
   })
   observer.observe(canvas)
   function update(next:ViewState){
     const change=state.focus!==next.focus||state.versus!==next.versus
+    const flying=state.flying!==next.flying
+    const growth=state.year!==next.year&&next.focus==='years'&&!next.versus
     const touring=state.touring!==next.touring
     const returning=state.suspended&&!next.suspended
     if(!next.versus&&state.versus)before.width=before.height=1
     state=next
+    if(flying||next.suspended)brake()
     if(change||touring&&state.touring)home(state.versus?0:state.touring?2.25:1.13)
+    else if(flying&&state.flying){
+      stop()
+      inspecting=false
+      moved=true
+      Object.assign(view,pilotPose(view))
+    }
+    else if(flying)home(.85)
+    else if(growth&&!state.flying)home(state.running?tickMs/1000:.26)
     else if(returning&&outside){
       inspecting=outside.inspecting
       moved=outside.moved
@@ -143,6 +181,13 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
   function zoom(amount:number,point?:Point){
     if(state.suspended)return
     takeOver()
+    if(state.flying){
+      const delta=4.5*Math.log(amount)
+      view.x=clamp(view.x-delta*Math.sin(view.yaw),-45,57)
+      view.z=clamp(view.z-delta*Math.cos(view.yaw),-47,82)
+      invalidate()
+      return
+    }
     // Dolly about the surface beneath the pointer. A new target at that
     // depth prevents the focal point from drifting through nearby geometry.
     if(!state.versus){
@@ -178,6 +223,7 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
       if(!hit)return
       const {x,y,z}=hit.point,d=hit.distance
       const room=destination(hit,state.year)
+      if(state.flying){if(room)enter(room);return}
       if(room){
         if(reduce.matches||d<3){enter(room);return}
         outside={pose:{...view},inspecting,moved}
@@ -189,14 +235,23 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
       inspecting=moved=true
       transition({x,y,z,distance:clamp(d*.51,.5,d>44?62:13)},.79)
     },
-    pan(x,y){inspecting=moved=true;shift(-x,y);invalidate()},
+    pan(x,y){
+      if(state.flying)return
+      inspecting=moved=true;shift(-x,y);invalidate()
+    },
     rotate(x,y){
       moved=true
       view.yaw-=x*.005
-      view.angle=clamp(view.angle+y*.004,-.18,1.43)
+      view.angle=clamp(view.angle+y*.004,state.flying?-1.35:-.18,1.43)
       invalidate()
     }
   })
+  function flightKey(e:KeyboardEvent){
+    const direction=e.key.toLowerCase() as Direction
+    if(!state.flying||state.suspended||e.ctrlKey||e.metaKey||e.altKey||!controls.includes(direction))return
+    e.preventDefault()
+    steer(direction,e.type==='keydown')
+  }
   function keyboard(e:KeyboardEvent){
     if(e.ctrlKey||e.metaKey||e.altKey)return
     if(e.key==='Home'){takeOver();home()}
@@ -219,15 +274,21 @@ export function createAtlas(canvas:HTMLCanvasElement,before:HTMLCanvasElement,in
   }
   function motionChanged(){if(reduce.matches)stop();invalidate()}
   canvas.addEventListener('keydown',keyboard)
+  window.addEventListener('keydown',flightKey)
+  window.addEventListener('keyup',flightKey)
+  window.addEventListener('blur',brake)
   document.addEventListener('visibilitychange',invalidate)
   reduce.addEventListener('change',motionChanged)
   return {
-    update,zoom,home:()=>home(),pause,
+    update,zoom,home:()=>home(),pause,steer,
     dispose(){
       observer.disconnect()
       cancelAnimationFrame(frame)
       stop();unbind()
       canvas.removeEventListener('keydown',keyboard)
+      window.removeEventListener('keydown',flightKey)
+      window.removeEventListener('keyup',flightKey)
+      window.removeEventListener('blur',brake)
       document.removeEventListener('visibilitychange',invalidate)
       reduce.removeEventListener('change',motionChanged)
       stage.dispose()

@@ -112,7 +112,15 @@ function cloudbank(scene:T.Scene){
     }
     color.needsUpdate=true
   }
-  return {update,animate(t:number){clouds.rotation.y=-t*.0018}}
+  return {update,animate(t:number,eye:T.Vector3){
+    clouds.rotation.y=-t*.0018
+    // Keep the nearer edge of the cloud bank behind a retreating camera.
+    // Expand around the far edge so distant clouds retain their parallax.
+    const offset=Math.max(0,Math.hypot(eye.x,eye.z)-36)*.55
+    const ratio=offset/Math.max(1,Math.hypot(eye.x,eye.z))
+    clouds.position.set(eye.x*ratio,0,eye.z*ratio)
+    clouds.scale.set(1+offset/58,1,1+offset/58)
+  }}
 }
 
 function skyLight(scene:T.Scene){
@@ -199,7 +207,7 @@ export function horizon(scene:T.Scene){
   const mountains=ridges(scene),globe=skyLight(scene),clouds=cloudbank(scene),birds=flock(scene)
   islands(scene)
   function update(light:Light){mountains(light);globe(light);clouds.update(light);birds.update(light)}
-  function animate(t:number){clouds.animate(t);birds.animate(t)}
+  function animate(t:number,eye=new T.Vector3()){clouds.animate(t,eye);birds.animate(t)}
   update('day')
   animate(0)
   return {update,animate}

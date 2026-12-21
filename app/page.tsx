@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Building2, Castle, ChevronLeft, ChevronRight, Church, History, MapPin, MapPinOff, Maximize, Minimize, Minus, Moon, Pause, Play, Plus, RotateCcw, Sun, Sunset, Trees, Volume2, VolumeX, X } from 'lucide-react'
 import { Soundscape } from '../lib/sound'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsUp, Plane, SkipForward } from 'lucide-react'
+import { firstYear,tickMs,type Direction } from '../scene/skyline'
 import { comparePlans } from '../lib/model'
 import type { Comparison,Focus,Light,ViewState,createAtlas } from '../scene/atlas'
 import { Attire } from './attire'
@@ -12,15 +14,18 @@ import { ExploreButton, Pins, RoomPicker, SceneCard, type PinLayer } from './dis
 import { roomLink,type Visit } from '../scene/places'
 
 type Exhibit='clothing'|'market'|null
-const route:Focus[]=['overview','boat','market','church','narga','ura','years','overview']
-const eras=[1950,1950,1975,1975,1975,1975,1950,2050]
-const hours:Light[]=['dusk','day','day','dusk','dusk','day','day','night']
+const route:Focus[]=['overview','boat','market','church','narga','ura','years','future']
+const eras=[2016,2016,2016,2016,2016,2016,firstYear,2050]
+const hours:Light[]=['dusk','day','day','dusk','dusk','day','dusk','night']
 const stops=[
   {id:'narga',name:'Narga Selassie',icon:Castle},
   {id:'ura',name:'Ura Kidane Mehret',icon:Trees},
   {id:'church',name:'Round church',icon:Church}
 ] as const
-const tickMs=125
+const directions:[Direction,string,typeof ArrowUp][]=[
+  ['q','Descend',ChevronsDown],['w','Fly forward',ArrowUp],['e','Ascend',ChevronsUp],
+  ['a','Strafe left',ArrowLeft],['s','Fly backward',ArrowDown],['d','Strafe right',ArrowRight]
+]
 function link(id=''){
   history.replaceState(history.state,'',location.pathname+location.search+(id?'#'+id:''))
 }
@@ -29,7 +34,8 @@ const skies={day:Sun,dusk:Sunset,night:Moon}
 export default function Page(){
   const [light,illuminate]=useState<Light>('dusk')
   const [focus,look]=useState<Focus>('overview')
-  const [year,date]=useState(1950)
+  const [year,date]=useState(firstYear)
+  const [flying,fly]=useState(false)
   const [running,run]=useState(false)
   const [demand,grow]=useState(46)
   const [versus,compare]=useState<Comparison>(null)
@@ -54,7 +60,7 @@ export default function Page(){
   const timer=useRef(0)
   const touring=chapter!==null
   const suspended=!!panel||!!room||picker
-  const initial=useRef<ViewState>({year,pattern:'compact',demand,light,focus,versus,touring,suspended,running})
+  const initial=useRef<ViewState>({year,pattern:'compact',demand,light,focus,versus,touring,suspended,running,flying})
   const wake=useCallback(()=>{
     hide(false)
     window.clearTimeout(timer.current)
@@ -101,9 +107,9 @@ export default function Page(){
     wake()
   }
   useEffect(()=>{
-    initial.current={year,pattern:'compact',demand,light,focus,versus,touring,suspended,running}
+    initial.current={year,pattern:'compact',demand,light,focus,versus,touring,suspended,running,flying}
     atlas.current?.update(initial.current)
-  },[year,demand,light,focus,versus,touring,suspended,running])
+  },[year,demand,light,focus,versus,touring,suspended,running,flying])
   useEffect(()=>{
     let active=true
     import('../scene/atlas').then(({createAtlas})=>{
@@ -137,14 +143,19 @@ export default function Page(){
         date(inside.year)
       }
       manual()
+      fly(false)
       compare(null)
       show(id==='market'||id==='clothing'?id:null)
-      if(id==='years'||id==='narga'||id==='ura'||id==='church'){
+      if(id==='years'||(/^20\d\d$/.test(id)&&+id>=firstYear&&+id<=2050)){
+        look('years')
+        illuminate('dusk')
+        date(id==='years'?firstYear:+id)
+        run(id==='years'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      }else if(id==='narga'||id==='ura'||id==='church'){
         look(id)
         illuminate(id==='narga'?'dusk':'day')
-        date(1950)
-        run(id==='years'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      }else if(!id)look('overview')
+        date(firstYear)
+      }else if(!id){look('overview');date(firstYear)}
       wake()
     }
     const screen=()=>fullscreen(!!document.fullscreenElement)
@@ -168,6 +179,8 @@ export default function Page(){
   }
   const reset=useCallback(()=>{
     manual()
+    fly(false)
+    date(firstYear)
     compare(null)
     look('overview')
     link()
@@ -181,8 +194,8 @@ export default function Page(){
     look(next)
     link(next==='boat'?'':next)
     if(next==='years'){
-      date(1950)
-      illuminate('day')
+      date(firstYear)
+      illuminate('dusk')
       run(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     }
     if(next==='ura')illuminate('day')
@@ -191,6 +204,7 @@ export default function Page(){
   }
   function take(i:number){
     link()
+    fly(false)
     compare(null)
     visit(i)
     run(route[i]==='years')
@@ -205,15 +219,24 @@ export default function Page(){
   const stop=stops.findIndex(s=>s.id===focus)
   function playback(){
     if(touring){atlas.current?.pause();return}
-    if(year===2050)date(1950)
+    fly(false)
+    if(year===2050)date(firstYear)
+    link(running?String(year):'years')
     run(!running)
+    wake()
+  }
+  function seek(value:number){
+    manual()
+    fly(false)
+    date(value)
+    link(String(value))
     wake()
   }
   useEffect(()=>{
     if(!timeline||!running||!ready||suspended)return
     // Let the camera settle before growth begins. Advance one whole modeled
     // year per tick even on slow screens and suspend in background tabs.
-    let frame=0,last=0,remaining=year===1950?(touring?2500:1550):0
+    let frame=0,last=0,remaining=year===firstYear?(touring?2500:1550):0
     let current=year
     const step=(time:number)=>{
       if(last)remaining-=Math.min(time-last,tickMs)
@@ -221,7 +244,7 @@ export default function Page(){
       if(remaining<=0){
         date(++current)
         remaining+=tickMs
-        if(current>=2050){run(false);wake();return}
+        if(current>=2050){run(false);if(!touring)link('2050');wake();return}
       }
       frame=requestAnimationFrame(step)
     }
@@ -231,15 +254,14 @@ export default function Page(){
   useEffect(()=>{
     if(chapter===null||suspended||!ready)return
     if(timeline&&running)return
-    const roof=route[chapter]==='ura'?window.setTimeout(()=>date(2026),4900):undefined
     const id=window.setTimeout(()=>chapter+1===route.length?visit(null):take(chapter+1),timeline?2600:8000)
-    return ()=>{window.clearTimeout(id);window.clearTimeout(roof)}
+    return ()=>window.clearTimeout(id)
   },[chapter,suspended,ready,timeline,running])
   useEffect(()=>{
     function keys(e:KeyboardEvent){
       if(suspended)return
       wake()
-      if(e.key==='Escape')reset()
+      if(e.key==='Escape'){if(flying)fly(false);else reset()}
       if(e.code==='Space'&&(e.target===canvas.current||e.target===document.body)){
         e.preventDefault()
         if(timeline)playback()
@@ -249,7 +271,7 @@ export default function Page(){
     }
     window.addEventListener('keydown',keys)
     return ()=>window.removeEventListener('keydown',keys)
-  },[suspended,reset,chapter,wake,manual,timeline,running,year])
+  },[suspended,reset,chapter,wake,manual,timeline,running,year,flying])
   async function sound(){
     if(!muted){audio.stop();mute(true);return}
     try{await audio.play();mute(false)}catch{mute(true)}
@@ -261,13 +283,13 @@ export default function Page(){
     divide(50)
     if(which)look('compare')
     if(which==='plans')date(2050)
-    if(which==='years')date(2026)
+    if(which==='years')date(2050)
   }
   const LightIcon=skies[light]
   const plans=versus==='plans'
   const model=plans?comparePlans(demand):null
   const lang=typeof navigator!=='undefined'&&navigator.language.startsWith('am')?'am':'en'
-  const hiddenTools=hidden&&!picker&&!versus&&!error&&ready
+  const hiddenTools=hidden&&!picker&&!versus&&!error&&ready&&!flying&&(!running||touring)
   return <main className={'cinema '+light+(hiddenTools?' quiet':'')+(versus?' split':'')+(!pins?' unmarked':'')}
     onPointerMove={wake} onPointerDown={wake} onFocus={wake} onWheel={wake} onKeyDown={wake}>
     <div className="world">
@@ -283,11 +305,11 @@ export default function Page(){
     {versus&&<div className="divide" style={{left:split+'%'}}>
       <div><ChevronLeft/><ChevronRight/></div>
       <input type="range" min="3" max="97" step=".1" value={split} aria-label="Move comparison divider"
-        aria-valuetext={model?model.up.open+' open sites on the left and '+model.out.open+' on the right':'1950 on the left and '+year+' on the right'}
+        aria-valuetext={model?model.up.open+' open sites on the left and '+model.out.open+' on the right':firstYear+' on the left and '+year+' on the right'}
         style={{left:'-'+split+'vw'}} onChange={e=>divide(e.currentTarget.valueAsNumber)}/>
     </div>}
     <div className="hud upper">
-      {!versus&&!touring&&!running&&<button aria-label="Show places to enter" aria-pressed={pins&&framed} onClick={()=>{
+      {!versus&&!touring&&!running&&!flying&&<button aria-label="Show places to enter" aria-pressed={pins&&framed} onClick={()=>{
         if(!framed)atlas.current?.home()
         mark(!pins||!framed)
       }}>{pins&&framed?<MapPin/>:<MapPinOff/>}</button>}
@@ -300,7 +322,15 @@ export default function Page(){
         else void document.documentElement.requestFullscreen?.().catch(()=>{})
       }}>{full?<Minimize/>:<Maximize/>}</button>
     </div>
-    <div className="hud lens">
+    {flying&&<div className="hud pilot" role="group" aria-label="Flight controls. Drag to look around. Use W A S D to move and Q E to descend or climb.">
+      {directions.map(([key,label,Icon])=><button key={key} aria-label={label} aria-keyshortcuts={key} title={label+' ('+key.toUpperCase()+')'}
+        onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);atlas.current?.steer(key,true)}}
+        onLostPointerCapture={()=>atlas.current?.steer(key,false)}
+        onKeyDown={e=>{if(e.key===' '||e.key==='Enter')atlas.current?.steer(key,true)}}
+        onKeyUp={()=>atlas.current?.steer(key,false)}
+        onBlur={()=>atlas.current?.steer(key,false)}><Icon/></button>)}
+    </div>}
+    <div className={'hud lens'+(timeline?' time-lens':'')}>
       <button aria-label="Zoom in" onClick={()=>atlas.current?.zoom(1.5)}><Plus/></button>
       <button aria-label="Zoom out" onClick={()=>atlas.current?.zoom(1/1.5)}><Minus/></button>
       <button aria-label="Reset view" onClick={()=>{manual();atlas.current?.home()}}><RotateCcw/></button>
@@ -308,15 +338,21 @@ export default function Page(){
     {versus?<div className="hud model-bar">
       <button aria-label="Compare years" aria-pressed={!plans} onClick={()=>contrast('years')}><History/></button>
       <button aria-label="Compare building layouts" aria-pressed={plans} onClick={()=>contrast('plans')}><Building2/></button>
-      <input type="range" aria-label={plans?'Additional floors':'Year'} min={plans?1:1950} max={plans?120:2050}
+      {!plans&&<output className="year">{year}</output>}
+      <input type="range" aria-label={plans?'Additional floors':'Year'} min={plans?1:firstYear} max={plans?120:2050}
         value={plans?demand:year} onChange={e=>(plans?grow:date)(e.currentTarget.valueAsNumber)}/>
       <button aria-label="Close comparison" onClick={reset}><X/></button>
-    </div>:timeline?<div className="hud model-bar timeline" role="group" aria-label="Bahir Dar from 1950 to 2050">
+    </div>:timeline?<div className="hud model-bar timeline" role="group" aria-label="Bahir Dar from 2016 to 2050">
       <button className="primary" aria-label={touring?'Pause tour':running?'Pause time':year===2050?'Replay transformation':'Play transformation'} onClick={playback}>
         {touring||running?<Pause fill="currentColor"/>:year===2050?<RotateCcw/>:<Play fill="currentColor"/>}
       </button>
-      <input type="range" aria-label="Year" min="1950" max="2050" value={year}
-        onPointerDown={manual} onChange={e=>{manual();date(e.currentTarget.valueAsNumber)}}/>
+      <output className="year" aria-live="off">{year}</output>
+      <input type="range" aria-label="Year" min={firstYear} max="2050" value={year}
+        style={{'--progress':(year-firstYear)/(2050-firstYear)*100+'%'} as React.CSSProperties}
+        onPointerDown={manual} onChange={e=>seek(e.currentTarget.valueAsNumber)}/>
+      <button aria-label="Jump to 2050" title="2050" disabled={year===2050} onClick={()=>seek(2050)}><SkipForward/></button>
+      <button aria-pressed={flying} aria-label={flying?'Exit free flight':'Enter free flight'} title="Free flight · WASD / Q E"
+        onClick={()=>{manual();fly(!flying);link(String(year));wake()}}><Plane/></button>
       <button aria-label="Close timeline" onClick={reset}><X/></button>
     </div>:stop!==-1&&!touring?<nav className="hud dock" aria-label="Lake Tana churches">
       <button aria-label="Previous church" onClick={()=>go(stops[(stop+2)%3].id)}><ChevronLeft/></button>
@@ -332,7 +368,7 @@ export default function Page(){
       <SceneCard id="narga" label="Lake Tana monasteries" selected={stop!==-1} action={()=>go('narga')}/>
       <SceneCard id="market" label="Watch market life" selected={focus==='market'} action={()=>exhibit('market')}/>
       <SceneCard id="clothing" label="Explore traditional clothing" action={()=>exhibit('clothing')}/>
-      <SceneCard id="years" label="Watch 1950 to 2050" action={()=>go('years')}/>
+      <SceneCard id="years" label="Watch 2016 to 2050" action={()=>go('years')}/>
       <SceneCard id="compare" label="Compare city layouts" action={()=>contrast('years')}/>
     </nav>}
     {!ready&&<div className="opening">{error?<button aria-label="Retry" onClick={()=>location.reload()}><RotateCcw/></button>:<i/>}</div>}

@@ -82,11 +82,13 @@ export function waterfront(){
     camera.position.y=Math.max(.085,camera.position.y)
     camera.lookAt(target)
     camera.updateMatrixWorld()
-    // Depth haze stays behind the subject, even when the camera pulls back.
-    fog.near=p.distance+Math.max(3,p.distance*.19)
-    fog.far=p.distance+94
+    // Free flight shortens the look vector without moving the eye. Anchor
+    // haze to the distance from the city so switching modes keeps it clear.
+    const range=Math.max(25,p.distance,Math.hypot(camera.position.x-9,camera.position.z+4))
+    fog.near=range*1.19
+    fog.far=range+94
     world.animate(seconds)
-    distance.animate(seconds)
+    distance.animate(seconds,camera.position)
     world.surface(camera)
   }
   function dispose(){

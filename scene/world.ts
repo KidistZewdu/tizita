@@ -8,6 +8,11 @@ import { acacia,palm,person,settlement } from './village.ts'
 import { church } from './church.ts'
 import { monasteries } from './monasteries.ts'
 import { wharf } from './wharf.ts'
+import { district } from './district.ts'
+import { crowns } from './crowns.ts'
+import { marina } from './marina.ts'
+import { boulevard } from './boulevard.ts'
+import { airliner } from './airliner.ts'
 import { sailboat,market,tankwa,ferry } from './boats.ts'
 import { building,plan,sites,type Pattern } from '../lib/model.ts'
 
@@ -218,6 +223,7 @@ export function makeWorld(scene:T.Scene) {
   const traffic=streetLife(scene)
   const shoppers=marketCrowd(scene,ground)
   const homes=settlement(scene,sites,ground)
+  const skyline=[boulevard(scene),district(scene),crowns(scene),marina(scene),airliner(scene)]
   const layers=new Map<string,ReturnType<typeof bake>>()
   function update(year:number,pattern:Pattern,demand:number,light:Light,playing=false) {
     const model=plan(year,pattern,demand)
@@ -228,7 +234,8 @@ export function makeWorld(scene:T.Scene) {
     traffic.update(year)
     landing.update(year)
     sanctuaries.update(year,light!=='day')
-    water.update(light)
+    water.update(light,year)
+    for(const layer of skyline)layer.update(year,light,playing)
     homes.update(model.floors,year,playing&&light==='day')
     for(const lights of layers.values())lights.visible=false
     if(light==='day')return
@@ -248,6 +255,7 @@ export function makeWorld(scene:T.Scene) {
     }
   }
   return {update,surface:(camera:T.OrthographicCamera|T.PerspectiveCamera)=>water.surface(camera),animate(t:number){
+    for(const layer of skyline)layer.animate(t)
     traffic.animate(t)
     homes.animate(t)
     sanctuaries.animate(t)

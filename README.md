@@ -1,8 +1,12 @@
 # Tizita · ትዝታ
 
-I built Tizita as a wordless 3D journey through an imagined waterfront in Bahir Dar. A sailboat drifts past the market as the light changes over Lake Tana. The tour follows the shore from a small town to two possible futures.
+I built Tizita to explore how Bahir Dar might grow around Lake Tana. My 3D waterfront begins in 2016. By 2050, a tram crosses the harbor, lights shimmer on the water and a new skyline rises behind the market.
 
-![My 3D interpretation of Narga Selassie and its bell tower at sunset](docs/lake-tana.png)
+**[Play the transformation](https://kidistzewdu.github.io/tizita/#years)** · [Visit 2016](https://kidistzewdu.github.io/tizita/#2016) · [Fly over 2050](https://kidistzewdu.github.io/tizita/#2050)
+
+[![My vision of Bahir Dar in 2050, with the marina, bridge and monasteries at sunset](docs/tizita-2050.jpg)](https://kidistzewdu.github.io/tizita/#2050)
+
+I imagined the dates and designs for this city. The [research and calculations](#background-research) behind the separate housing experiment use published observations and explicit assumptions.
 
 ## Run from source
 
@@ -15,7 +19,7 @@ npm run demo
 
 Open [Tizita](http://127.0.0.1:4200/?cinema) on the computer running the server. The scene links below use this local address. Keep the terminal open while exploring. Press Ctrl+C to stop the server.
 
-After the first build, use `npm start` or double-click **Start Tizita.cmd** on Windows. For a single offline file, run `npm run portable` and open **dist/Tizita.html**. I keep the full demo ZIP and its five films separate from the source. See [the one-minute walkthrough](DEMO.md) for a suggested route.
+After the first build, use `npm start` or double-click **Start Tizita.cmd** on Windows. For a single offline file, run `npm run portable` and open **dist/Tizita.html**. I keep the full demo ZIP and its six films separate from the source. See [the one-minute walkthrough](DEMO.md) for a suggested route.
 
 ## Explore the waterfront
 
@@ -27,11 +31,15 @@ Tap a house, church, market stall, boat or vehicle to go inside. You can also po
 
 The sun over the waves in the top left returns to the shore. The sailboat picture takes you onto the water. The church picture opens a route to [Narga Selassie](http://127.0.0.1:4200/#narga), [Ura Kidane Mehret](http://127.0.0.1:4200/#ura) and the town’s round church. Use the arrows to visit each stop. At Ura, the curved clock arrow switches between two roof coverings.
 
-Choose the clock for [a century on the waterfront](http://127.0.0.1:4200/#years). The camera stays in one place as the homes, streets and ferry landing change from 1950 to an imagined 2050. Pause, drag the slider in either direction or replay. With reduced motion enabled, press play to start.
+Choose the clock for [2016 through 2050](https://kidistzewdu.github.io/tizita/#years). The camera pulls back to follow the rising skyline. Pause, scrub through the years or use the skip button to jump to 2050. With reduced motion enabled, press play to start. You can share a particular year by dragging the slider and copying the address.
+
+Select the plane on the timeline to fly. Drag to look around. Hold **W A S D** to move, **Q** to descend and **E** to climb. On a phone, hold the arrow buttons. Use the plane again to return to the panorama. Try changing the light when you reach the bridge.
+
+![Illuminated towers, moving traffic and lights reflected in Lake Tana](docs/tizita-night.jpg)
 
 The storefront opens [the animated market](http://127.0.0.1:4200/#market), where the timeline lets you revisit the handoff. The shirt opens [the textile gallery](http://127.0.0.1:4200/#clothing). Choose a swatch, turn the garment and zoom in to inspect a seam.
 
-The split screen compares years or layouts. The clock compares the 1950 scene with the selected year. The building icon compares growing upward on the left with expanding outward on the right. Use the bottom slider to change the year or number of additional floors. Drag the divider to see the difference.
+The split screen compares years or layouts. The clock holds 2016 on the left and shows the selected year on the right, using the same camera. The building icon compares growing upward on the left with expanding outward on the right. Use the bottom slider to change the year or number of additional floors. Drag the divider to see the difference.
 
 ## Inside the buildings
 
@@ -39,11 +47,13 @@ Select the four squares at the top left for [the gallery](http://127.0.0.1:4200/
 
 Try [a thatched home](http://127.0.0.1:4200/?cinema#inside/tukul). Drag to turn the cutaway. The walls nearest you lower as you turn. Tap the coffee pot or woven basket for a closer look. Choose the eye to look around from a fixed spot indoors and the cube to return to the cutaway. The side arrows visit other places from the same era. Use × or Escape to step back outside. If you entered from the waterfront, browser Back also restores that view.
 
-In [a multistory apartment](http://127.0.0.1:4200/?cinema#inside/solar), the stack on the left switches floors. From the street, select a window to open its floor. Try moving the timeline forward to see the passenger ferry and motor vehicles appear.
+In [a multistory apartment](https://kidistzewdu.github.io/tizita/#inside/solar), the stack on the left switches floors. From the street, select a window to open its floor. I use a representative solar apartment when you enter one of the new towers. The marina yachts, tram, aircraft and electric cars are exterior models.
 
 I designed 15 kinds of interiors for this imagined waterfront. I used the furniture, roof beams and views through the windows to tell a story about each place. The layouts are artistic interpretations. In the churches I kept the sanctuary doors closed and modeled the public galleries.
 
 ## Lake Tana
+
+![My 3D interpretation of Narga Selassie and its bell tower at sunset](docs/lake-tana.png)
 
 I brought two monastic sites closer to the town so visitors can travel between them in a short camera move. I used [Jean-Claude Latombe’s Lake Tana photographs](https://ai.stanford.edu/~latombe/mountain/photo/ethiopia-2012/tana/index.htm) to study the stone colonnade and tower at Narga Selassie on Dek Island. I drew on the [Lake Tana Biosphere Reserve guide](https://www.laketana-biosphere.com/visit/monasteries/) for Ura Kidane Mehret on the Zege Peninsula. [Ludo Kuipers’s 1973 photograph and caption](https://ozoutback.com.au/Ethiopia/zege/slides/1973022317.html) document an earlier thatched roof and a later metal covering. I chose 2000 as a visual transition in the model. The actual replacement year is unverified.
 
@@ -72,7 +82,7 @@ For areas A and B separated by n years, the research module computes B − A, B 
 
 The street is a fictional composition. Its buildings, positions, road changes and opening dates illustrate history. The model has no cadastral or survey coordinates. The church interprets regional architectural traditions. The sailboat is an artistic addition. The three landmark stories and historical setting draw on the [Lake Tana Biosphere Reserve’s account of papyrus boats](https://www.laketana-biosphere.com/explore/living-sustainably/handicrafts/), [its Bahir Dar guide](https://www.laketana-biosphere.com/visit/bahir-dar/), [UNESCO’s account of Lake Tana churches](https://whc.unesco.org/en/activities/157/) and [Seltene Seyoum’s account of the town’s growth](https://ejol.aau.edu.et/index.php/EJDR/article/view/3589).
 
-I modeled 36 buildable sites for the experiment. The 2026 starting layout has 60 floors distributed across 24 sites. Each equivalent floor measures 9 × 8 metres. The church, roads, market and pier are outside the allocation. Both designs receive identical additional demand, from 1 to 120 floors. Each building is capped at six floors.
+I modeled 36 buildable sites for the experiment. The 2026 starting layout has 60 floors distributed across 24 sites. Each equivalent floor measures 9 × 8 metres. I kept the new skyline district, marina, church, roads, market and pier outside this calculation. Both designs receive identical additional demand, from 1 to 120 floors. Each building on the 36 sites is capped at six floors.
 
 1. **Build up** adds a floor to the shortest occupied building with room. It opens another site only after filling the existing ones.
 2. **Build out** adds a floor to the shortest site, including empty sites. This uses the vacant sites first.
@@ -83,7 +93,8 @@ The optional housing calculation assumes all floor space is residential. The res
 
 ## Implementation and testing
 
-- Next.js, React and TypeScript provide the interface. All scenes run locally. I kept accessible names on the controls and removed visible text from the presentation.
+- Next.js, React and TypeScript provide the interface. All scenes run in the browser. I kept accessible names on the controls and a numeric year on the timeline.
+- I built 61 towers from shared procedural designs and four landmarks with custom facades. The street loop, bridge traffic, tram, airliner and lake reflections respond to the timeline. GitHub Pages serves the single-file build as `index.html` on the `gh-pages` branch.
 - Three.js meshes form the shore, distant ridges, sky objects and waves. A perspective camera brings the foreground past the hills. WebGL 2 and the software renderer share the same models. The market and textile gallery use orthographic cameras to frame the smaller details.
 - The [model](lib/model.ts) supplies the comparison. Both sides share a frozen moment, lighting and camera. The [research module](lib/evidence.ts) is independent of the fictional geometry.
 - Use `npm run check`, `npm test` and `npm run build` to verify the project. The Windows build uses the matching Next.js WebAssembly compiler.
